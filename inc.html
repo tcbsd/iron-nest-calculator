@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Балістичний калькулятор — Iron Nest</title>
+<style>
+  :root{
+    --bg:#1b1d16;
+    --panel:#252821;
+    --panel-2:#2f332a;
+    --border:#454b3c;
+    --accent:#8a9a5b;
+    --accent-bright:#c7d99a;
+    --text:#e8e6da;
+    --text-dim:#a9a798;
+    --warn:#d98a4a;
+    --danger:#c9564f;
+    --mono: 'Courier New', Consolas, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:radial-gradient(circle at top, #23261e, #14150f 70%);
+    color:var(--text);
+    font-family: Georgia, 'Times New Roman', serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px;
+  }
+  .wrap{ width:100%; max-width:640px; }
+  .top-bar{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:8px;
+  }
+  .lang-toggle{
+    display:flex;
+    gap:4px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:3px;
+  }
+  .lang-btn{
+    padding:5px 14px;
+    background:transparent;
+    border:none;
+    color:var(--text-dim);
+    font-family:inherit;
+    font-size:0.75rem;
+    letter-spacing:0.5px;
+    cursor:pointer;
+    border-radius:16px;
+    transition:all .15s ease;
+  }
+  .lang-btn.active{
+    background:var(--accent);
+    color:#1b1d16;
+    font-weight:bold;
+  }
+  h1{
+    font-size:1.5rem;
+    text-align:center;
+    letter-spacing:1px;
+    margin:0 0 4px;
+    color:var(--accent-bright);
+    text-transform:uppercase;
+  }
+  .subtitle{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:0.85rem;
+    margin-bottom:24px;
+    font-style:italic;
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:20px;
+    margin-bottom:18px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.35);
+  }
+  .mode-toggle{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .mode-btn{
+    flex:1;
+    padding:10px;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text-dim);
+    font-family:inherit;
+    font-size:0.9rem;
+    cursor:pointer;
+    border-radius:4px;
+    transition:all .15s ease;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+  .mode-btn.active{
+    background:var(--accent);
+    color:#1b1d16;
+    border-color:var(--accent);
+    font-weight:bold;
+  }
+  label{
+    display:block;
+    font-size:0.8rem;
+    color:var(--text-dim);
+    margin-bottom:6px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+  input[type="number"], select{
+    width:100%;
+    padding:12px;
+    background:#14150f;
+    border:1px solid var(--border);
+    color:var(--accent-bright);
+    font-family:var(--mono);
+    font-size:1.3rem;
+    border-radius:4px;
+    margin-bottom:16px;
+  }
+  select{ font-size:1rem; cursor:pointer; }
+  input:focus, select:focus{ outline:none; border-color:var(--accent); }
+  .row{ display:flex; gap:12px; }
+  .row > div{ flex:1; }
+  .result{
+    text-align:center;
+    padding:20px 10px;
+    background:var(--panel-2);
+    border:1px solid var(--accent);
+    border-radius:6px;
+  }
+  .result .angle{
+    font-family:var(--mono);
+    font-size:3rem;
+    font-weight:bold;
+    color:var(--accent-bright);
+    letter-spacing:2px;
+  }
+  .result .angle-label{
+    font-size:0.75rem;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:6px;
+  }
+  .meta{
+    margin-top:14px;
+    font-size:0.85rem;
+    color:var(--text-dim);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px 14px;
+    text-align:left;
+  }
+  .meta b{ color:var(--text); }
+  .warning{
+    margin-top:14px;
+    padding:10px 12px;
+    background:rgba(201,86,79,0.15);
+    border:1px solid var(--danger);
+    color:#e9a29d;
+    border-radius:4px;
+    font-size:0.85rem;
+    display:none;
+  }
+  .warning.show{ display:block; }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.82rem;
+  }
+  th, td{
+    padding:8px 6px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+  }
+  th{
+    color:var(--accent-bright);
+    text-transform:uppercase;
+    font-size:0.72rem;
+    letter-spacing:0.5px;
+  }
+  td{ font-family:var(--mono); color:var(--text-dim); }
+  tr.highlight td{ color:var(--accent-bright); font-weight:bold; }
+  details summary{
+    cursor:pointer;
+    color:var(--accent);
+    font-size:0.85rem;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    outline:none;
+  }
+  details[open] summary{ margin-bottom:12px; }
+  .footer{
+    text-align:center;
+    color:var(--text-dim);
+    font-size:0.75rem;
+    font-style:italic;
+    margin-top:20px;
+    opacity:0.7;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-bar">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="langUA" onclick="setLang('uk')">UA</button>
+      <button class="lang-btn" id="langEN" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <h1 id="txtTitle">Балістичний калькулятор</h1>
+  <div class="subtitle" id="txtSubtitle">Iron Nest — розрахунок кута прицілу за дистанцією</div>
+
+  <div class="panel">
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="btnAuto" onclick="setMode('auto')">Автоматично</button>
+      <button class="mode-btn" id="btnManual" onclick="setMode('manual')">Вручну</button>
+    </div>
+
+    <label for="distance" id="lblDistance">Дистанція до цілі (метри)</label>
+    <input type="number" id="distance" placeholder="Наприклад, 12000" min="0" step="1" oninput="calculate()">
+
+    <div id="manualChargeBlock" style="display:none;">
+      <label for="charges" id="lblCharges">Кількість порохових зарядів</label>
+      <select id="charges" onchange="calculate()"></select>
+    </div>
+
+    <div class="result">
+      <div class="angle-label" id="lblAngle">Кут піднесення</div>
+      <div class="angle" id="angleOut">00.00°</div>
+      <div class="meta">
+        <div><span id="lblMetaCharges">Зарядів</span>: <b id="chargesOut">—</b></div>
+        <div><span id="lblMetaDist">Дистанція</span>: <b id="distOut">—</b></div>
+        <div><span id="lblMetaMpd">Метрів/градус</span>: <b id="mpdOut">—</b></div>
+        <div><span id="lblMetaCoef">Коефіцієнт (×км)</span>: <b id="coefOut">—</b></div>
+      </div>
+      <div class="warning" id="warningBox"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <details>
+      <summary id="lblRefSummary">Довідкова таблиця (для розрахунку в умі)</summary>
+      <table>
+        <thead>
+          <tr>
+            <th id="thCharges">Заряди</th>
+            <th id="thMaxRange">Макс. дальність</th>
+            <th id="thMpd">М/градус</th>
+            <th id="thCoef">Коефіцієнт</th>
+          </tr>
+        </thead>
+        <tbody id="refTable"></tbody>
+      </table>
+    </details>
+  </div>
+
+  <div class="footer" id="txtFooter">Тримай точність, оператор. Слава Кастилії.</div>
+</div>
+
+<script>
+  const MAX_RANGE_PER_CHARGE = 5000; // метрів на один заряд
+  const MAX_ANGLE = 60;              // градусів на прицілі
+  const MAX_CHARGES = 6;
+
+  let mode = 'auto';
+  let lang = 'uk';
+
+  const I18N = {
+    uk: {
+      title: 'Балістичний калькулятор',
+      subtitle: 'Iron Nest — розрахунок кута прицілу за дистанцією',
+      modeAuto: 'Автоматично',
+      modeManual: 'Вручну',
+      distanceLabel: 'Дистанція до цілі (метри)',
+      distancePlaceholder: 'Наприклад, 12000',
+      chargesLabel: 'Кількість порохових зарядів',
+      chargeNames: ['1 заряд','2 заряди','3 заряди','4 заряди','5 зарядів','6 зарядів'],
+      upTo: 'до',
+      angleLabel: 'Кут піднесення',
+      metaCharges: 'Зарядів',
+      metaDist: 'Дистанція',
+      metaMpd: 'Метрів/градус',
+      metaCoef: 'Коефіцієнт (×км)',
+      refSummary: 'Довідкова таблиця (для розрахунку в умі)',
+      thCharges: 'Заряди',
+      thMaxRange: 'Макс. дальність',
+      thMpd: 'М/градус',
+      thCoef: 'Коефіцієнт',
+      footer: 'Тримай точність, оператор. Слава Кастилії.',
+      unitM: 'м',
+      unitMpd: 'м/°',
+      unitKm: 'км',
+      locale: 'uk-UA',
+      warnAuto: (maxKm) => `Дистанція перевищує максимальну дальність (${maxKm} км при ${MAX_CHARGES} зарядах). Ціль поза межею ураження.`,
+      warnManual: (dist, charges, maxRange, distLocale, rangeLocale) => `Дистанція (${distLocale} м) перевищує максимальну дальність для ${charges} заряд(ів) — ${rangeLocale} м. Оберіть більше зарядів.`,
+    },
+    en: {
+      title: 'Ballistic Calculator',
+      subtitle: 'Iron Nest — elevation angle from target distance',
+      modeAuto: 'Automatic',
+      modeManual: 'Manual',
+      distanceLabel: 'Distance to target (meters)',
+      distancePlaceholder: 'e.g. 12000',
+      chargesLabel: 'Number of powder charges',
+      chargeNames: ['1 charge','2 charges','3 charges','4 charges','5 charges','6 charges'],
+      upTo: 'up to',
+      angleLabel: 'Elevation angle',
+      metaCharges: 'Charges',
+      metaDist: 'Distance',
+      metaMpd: 'Meters/degree',
+      metaCoef: 'Coefficient (×km)',
+      refSummary: 'Reference table (for quick mental math)',
+      thCharges: 'Charges',
+      thMaxRange: 'Max range',
+      thMpd: 'M/degree',
+      thCoef: 'Coefficient',
+      footer: 'Stay precise, operator.',
+      unitM: 'm',
+      unitMpd: 'm/°',
+      unitKm: 'km',
+      locale: 'en-US',
+      warnAuto: (maxKm) => `Distance exceeds the maximum range (${maxKm} km at ${MAX_CHARGES} charges). Target is out of reach.`,
+      warnManual: (dist, charges, maxRange, distLocale, rangeLocale) => `Distance (${distLocale} m) exceeds the max range for ${charges} charge(s) — ${rangeLocale} m. Choose more charges.`,
+    }
+  };
+
+  function t(){ return I18N[lang]; }
+
+  function metersPerDegree(charges){
+    return (charges * MAX_RANGE_PER_CHARGE) / MAX_ANGLE;
+  }
+
+  function coefficient(charges){
+    // кут(°) = дистанція(км) * коефіцієнт
+    return (MAX_ANGLE * 1000) / (charges * MAX_RANGE_PER_CHARGE);
+  }
+
+  function setMode(m){
+    mode = m;
+    document.getElementById('btnAuto').classList.toggle('active', m === 'auto');
+    document.getElementById('btnManual').classList.toggle('active', m === 'manual');
+    document.getElementById('manualChargeBlock').style.display = (m === 'manual') ? 'block' : 'none';
+    calculate();
+  }
+
+  function setLang(l){
+    lang = l;
+    try{ localStorage.setItem('ironNestCalcLang', l); }catch(e){}
+    document.getElementById('langUA').classList.toggle('active', l === 'uk');
+    document.getElementById('langEN').classList.toggle('active', l === 'en');
+    document.documentElement.lang = l;
+    applyTexts();
+  }
+
+  function applyTexts(){
+    const d = t();
+    document.title = d.title + ' — Iron Nest';
+    document.getElementById('txtTitle').textContent = d.title;
+    document.getElementById('txtSubtitle').textContent = d.subtitle;
+    document.getElementById('btnAuto').textContent = d.modeAuto;
+    document.getElementById('btnManual').textContent = d.modeManual;
+    document.getElementById('lblDistance').textContent = d.distanceLabel;
+    document.getElementById('distance').placeholder = d.distancePlaceholder;
+    document.getElementById('lblCharges').textContent = d.chargesLabel;
+    document.getElementById('lblAngle').textContent = d.angleLabel;
+    document.getElementById('lblMetaCharges').textContent = d.metaCharges;
+    document.getElementById('lblMetaDist').textContent = d.metaDist;
+    document.getElementById('lblMetaMpd').textContent = d.metaMpd;
+    document.getElementById('lblMetaCoef').textContent = d.metaCoef;
+    document.getElementById('lblRefSummary').textContent = d.refSummary;
+    document.getElementById('thCharges').textContent = d.thCharges;
+    document.getElementById('thMaxRange').textContent = d.thMaxRange;
+    document.getElementById('thMpd').textContent = d.thMpd;
+    document.getElementById('thCoef').textContent = d.thCoef;
+    document.getElementById('txtFooter').textContent = d.footer;
+
+    buildChargeOptions();
+    buildRefTable();
+    calculate();
+  }
+
+  // Формат "00.00°" — завжди два знаки цілої частини та два після коми,
+  // округлення через проміжні 3 знаки (щоб не втрачати точність при діленні).
+  function formatAngle(angle){
+    if (!isFinite(angle)) return '00.00°';
+    const intermediate = Math.round(angle * 1000) / 1000;
+    const rounded = Math.round(intermediate * 100) / 100;
+    const fixed = Math.abs(rounded).toFixed(2);
+    let [intPart, decPart] = fixed.split('.');
+    intPart = intPart.padStart(2, '0');
+    const sign = rounded < 0 ? '-' : '';
+    return `${sign}${intPart}.${decPart}°`;
+  }
+
+  function buildChargeOptions(){
+    const d = t();
+    const select = document.getElementById('charges');
+    const prevValue = select.value || '6';
+    select.innerHTML = '';
+    for (let c = 1; c <= MAX_CHARGES; c++){
+      const maxRange = (c * MAX_RANGE_PER_CHARGE).toLocaleString(d.locale);
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = `${d.chargeNames[c-1]} (${d.upTo} ${maxRange} ${d.unitM})`;
+      if (String(c) === String(prevValue)) opt.selected = true;
+      select.appendChild(opt);
+    }
+  }
+
+  function calculate(){
+    const d = t();
+    const distInput = document.getElementById('distance').value;
+    const distance = parseFloat(distInput);
+    const warningBox = document.getElementById('warningBox');
+    warningBox.classList.remove('show');
+    warningBox.textContent = '';
+
+    if (!distInput || isNaN(distance) || distance < 0){
+      document.getElementById('angleOut').textContent = '00.00°';
+      document.getElementById('chargesOut').textContent = '—';
+      document.getElementById('distOut').textContent = '—';
+      document.getElementById('mpdOut').textContent = '—';
+      document.getElementById('coefOut').textContent = '—';
+      return;
+    }
+
+    let charges;
+
+    if (mode === 'auto'){
+      charges = Math.ceil(distance / MAX_RANGE_PER_CHARGE);
+      if (charges < 1) charges = 1;
+      if (charges > MAX_CHARGES){
+        const maxKm = (MAX_CHARGES * MAX_RANGE_PER_CHARGE / 1000);
+        warningBox.textContent = d.warnAuto(maxKm);
+        warningBox.classList.add('show');
+        charges = MAX_CHARGES;
+      }
+    } else {
+      charges = parseInt(document.getElementById('charges').value, 10);
+      const maxRangeForCharges = charges * MAX_RANGE_PER_CHARGE;
+      if (distance > maxRangeForCharges){
+        warningBox.textContent = d.warnManual(
+          distance, charges, maxRangeForCharges,
+          distance.toLocaleString(d.locale),
+          maxRangeForCharges.toLocaleString(d.locale)
+        );
+        warningBox.classList.add('show');
+      }
+    }
+
+    const mpd = metersPerDegree(charges);
+    const coef = coefficient(charges);
+    const angle = distance / mpd;
+
+    document.getElementById('angleOut').textContent = formatAngle(angle);
+    document.getElementById('chargesOut').textContent = charges;
+    document.getElementById('distOut').textContent = distance.toLocaleString(d.locale) + ' ' + d.unitM;
+    document.getElementById('mpdOut').textContent = mpd.toFixed(2) + ' ' + d.unitMpd;
+    document.getElementById('coefOut').textContent = '×' + coef.toFixed(3);
+  }
+
+  function buildRefTable(){
+    const d = t();
+    const tbody = document.getElementById('refTable');
+    tbody.innerHTML = '';
+    for (let c = 1; c <= MAX_CHARGES; c++){
+      const tr = document.createElement('tr');
+      const maxRange = (c * MAX_RANGE_PER_CHARGE / 1000).toFixed(0);
+      tr.innerHTML = `<td>${c}</td><td>${maxRange} ${d.unitKm}</td><td>${metersPerDegree(c).toFixed(2)}</td><td>×${coefficient(c).toFixed(3)}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  // Ініціалізація: пам'ятаємо останній вибір мови, якщо localStorage доступний
+  (function init(){
+    let saved = null;
+    try{ saved = localStorage.getItem('ironNestCalcLang'); }catch(e){}
+    setLang(saved === 'en' ? 'en' : 'uk');
+  })();
+</script>
+</body>
+</html>
